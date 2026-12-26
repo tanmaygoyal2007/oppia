@@ -62,12 +62,16 @@ export class AppErrorHandler extends ErrorHandler {
   }
 
   handleError(error: Error): void {
-    // The firebase.auth.Error is not compatible with javascript's Error type.
-    // That's why explicit type conversion is used here.
-    const firebaseError: Error & {code?: string} = error;
     if (
-      typeof firebaseError.code === 'string' &&
-      AppErrorHandler.EXPECTED_ERROR_CODES.includes(firebaseError.code)
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      typeof (error as Error & {code?: string}).code === 'string' &&
+      AppErrorHandler.EXPECTED_ERROR_CODES.includes(
+        // The firebase.auth.Error is not compatible with javascript's Error type.
+        // That's why explicit type conversion is used here.
+        (error as Error & {code: string}).code
+      )
     ) {
       return;
     }
@@ -78,19 +82,21 @@ export class AppErrorHandler extends ErrorHandler {
       return;
     }
 
-    let normalizedError: Error;
-    if (error instanceof Error) {
-      normalizedError = error;
-    } else {
+    let errorType = Object.prototype.toString.call(error);
+    if (
+      errorType !== '[object Error]' &&
+      errorType !== '[object DOMException]' &&
+      !(error instanceof Error)
+    ) {
       // The error passed to this handler in some cases does not provide
       // a meaningful stack trace of the exception. Different browsers set
       // this value at different times. To ensure that the stack property is
       // populated we use try/catch.
       // see: https://web.archive.org/web/20140210004225/http://msdn.microsoft.com/en-us/library/windows/apps/hh699850.aspx
       try {
-        throw new Error(String(error));
+        throw new Error(`${error}`);
       } catch (errorInstance) {
-        normalizedError =
+        error =
           errorInstance instanceof Error
             ? errorInstance
             : new Error(String(error));
@@ -99,7 +105,7 @@ export class AppErrorHandler extends ErrorHandler {
 
     let messageAndStackTrace = [
       '',
-      normalizedError.message,
+      error.message,
       '',
       '    at URL: ' + window.location.href,
     ].join('\n');
@@ -122,9 +128,9 @@ export class AppErrorHandler extends ErrorHandler {
         );
     }
 
-    this.loggerService.error(normalizedError.message);
+    this.loggerService.error(error.message);
 
-    super.handleError(normalizedError);
+    super.handleError(error);
   }
 }
 

@@ -22,7 +22,10 @@ import {
 } from '@angular/common/http/testing';
 import {TestBed, fakeAsync, flushMicrotasks} from '@angular/core/testing';
 
-import {CertificateAssessmentOfferingBackendApiService} from './certificate-assessment-offering-backend-api.service';
+import {
+  CertificateAssessmentOfferingBackendApiService,
+  getErrorMessage,
+} from './certificate-assessment-offering-backend-api.service';
 import {
   AvailableCertificateAssessmentOfferingData,
   CertificateAssessmentOfferingData,
@@ -1268,4 +1271,25 @@ describe('Certificate Assessment Offering backend api service', () => {
       )
     );
   }));
+
+  it('should preserve string errors', () => {
+    expect(getErrorMessage('network failure')).toEqual('network failure');
+  });
+
+  it('should preserve structured backend errors', () => {
+    const structuredError = {error: 'Cooldown', error_type: 'cooldown'};
+    expect(getErrorMessage({error: {error: structuredError}})).toEqual(
+      structuredError
+    );
+  });
+
+  it('should preserve message from Error instances', () => {
+    expect(getErrorMessage(new Error('connection lost'))).toEqual(
+      'connection lost'
+    );
+  });
+
+  it('should use the fallback message when no error message is present', () => {
+    expect(getErrorMessage({error: {}})).toEqual('An unknown error occurred');
+  });
 });

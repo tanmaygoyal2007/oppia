@@ -120,19 +120,43 @@ interface SubmitCertificateAssessmentBackendResponse {
   is_submitted: boolean;
 }
 
+interface BackendError {
+  error?: string;
+  error_type?: string;
+}
+
+interface ErrorResponse {
+  error?: {
+    error?: string | BackendError;
+  };
+  message?: string;
+}
+
+const isErrorResponse = <T>(value: T): value is T & ErrorResponse => {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    ('error' in value || 'message' in value)
+  );
+};
+
+export const getErrorMessage = <T>(errorResponse: T): string | BackendError => {
+  if (!isErrorResponse(errorResponse)) {
+    return String(errorResponse);
+  }
+
+  return (
+    errorResponse.error?.error ||
+    errorResponse.message ||
+    'An unknown error occurred'
+  );
+};
+
 @Injectable({
   providedIn: 'root',
 })
 export class CertificateAssessmentOfferingBackendApiService {
   constructor(private http: HttpClient) {}
-
-  private getErrorMessage(errorResponse: unknown): string | undefined {
-    const errorObject = errorResponse as {
-      error?: {error?: string};
-      message?: string;
-    };
-    return errorObject?.error?.error || errorObject?.message;
-  }
 
   private getCertificateOfferingByIdHandlerUrl(certificateId: string): string {
     return CertificateAssessmentDomainConstants.CERTIFICATE_ASSESSMENT_OFFERING_BY_ID_HANDLER_URL.replace(
@@ -233,7 +257,7 @@ export class CertificateAssessmentOfferingBackendApiService {
         version: response.certificate_offering.version,
       });
     } catch (errorResponse) {
-      throw this.getErrorMessage(errorResponse);
+      throw getErrorMessage(errorResponse);
     }
   }
 
@@ -260,7 +284,7 @@ export class CertificateAssessmentOfferingBackendApiService {
         .toPromise();
       return response.certificate_id;
     } catch (errorResponse) {
-      throw this.getErrorMessage(errorResponse);
+      throw getErrorMessage(errorResponse);
     }
   }
 
@@ -288,7 +312,7 @@ export class CertificateAssessmentOfferingBackendApiService {
         .toPromise();
       return response.certificate_id;
     } catch (errorResponse) {
-      throw this.getErrorMessage(errorResponse);
+      throw getErrorMessage(errorResponse);
     }
   }
 
@@ -300,7 +324,7 @@ export class CertificateAssessmentOfferingBackendApiService {
         .delete<void>(this.getCertificateOfferingByIdHandlerUrl(certificateId))
         .toPromise();
     } catch (errorResponse) {
-      throw this.getErrorMessage(errorResponse);
+      throw getErrorMessage(errorResponse);
     }
   }
 
@@ -320,7 +344,7 @@ export class CertificateAssessmentOfferingBackendApiService {
         .toPromise();
       return response;
     } catch (errorResponse) {
-      throw this.getErrorMessage(errorResponse);
+      throw getErrorMessage(errorResponse);
     }
   }
 
@@ -342,7 +366,7 @@ export class CertificateAssessmentOfferingBackendApiService {
         )
       );
     } catch (errorResponse) {
-      throw this.getErrorMessage(errorResponse);
+      throw getErrorMessage(errorResponse);
     }
   }
 
@@ -357,7 +381,7 @@ export class CertificateAssessmentOfferingBackendApiService {
         .toPromise();
       return response;
     } catch (errorResponse) {
-      throw this.getErrorMessage(errorResponse);
+      throw getErrorMessage(errorResponse);
     }
   }
 
@@ -372,7 +396,7 @@ export class CertificateAssessmentOfferingBackendApiService {
         .toPromise();
       return response.attempts;
     } catch (errorResponse) {
-      throw this.getErrorMessage(errorResponse);
+      throw getErrorMessage(errorResponse);
     }
   }
 
@@ -394,19 +418,17 @@ export class CertificateAssessmentOfferingBackendApiService {
       // Propagate a structured backend error (with error_type and
       // remaining_minutes) so the caller can translate it; otherwise fall
       // back to the usual error string.
-      const errorObject = errorResponse as {
-        error?: {error?: string; error_type?: string};
-        message?: string;
-      };
-      const backendError = errorObject?.error;
-      if (
-        backendError &&
-        typeof backendError === 'object' &&
-        backendError.error_type !== undefined
-      ) {
-        throw backendError;
+      if (isErrorResponse(errorResponse)) {
+        const backendError = errorResponse.error;
+        if (
+          backendError &&
+          typeof backendError === 'object' &&
+          'error_type' in backendError
+        ) {
+          throw backendError;
+        }
       }
-      throw this.getErrorMessage(errorResponse);
+      throw getErrorMessage(errorResponse);
     }
   }
 
@@ -423,7 +445,7 @@ export class CertificateAssessmentOfferingBackendApiService {
         .toPromise();
       return response;
     } catch (errorResponse) {
-      throw this.getErrorMessage(errorResponse);
+      throw getErrorMessage(errorResponse);
     }
   }
 }
