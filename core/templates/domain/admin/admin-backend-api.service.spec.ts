@@ -233,7 +233,7 @@ describe('Admin backend api service', () => {
     fakeAsync(() => {
       let username = 'validUser';
       let result = {
-        validUser: 'ADMIN',
+        validUser: 'CURRICULUM_ADMIN',
       };
       abas.viewUsersRoleAsync(username).then(successHandler, failHandler);
 
@@ -242,7 +242,10 @@ describe('Admin backend api service', () => {
       );
       expect(req.request.method).toEqual('GET');
 
-      req.flush({validUser: 'ADMIN'}, {status: 200, statusText: 'Success.'});
+      req.flush(
+        {validUser: 'CURRICULUM_ADMIN'},
+        {status: 200, statusText: 'Success.'}
+      );
       flushMicrotasks();
 
       expect(successHandler).toHaveBeenCalledWith(result);
@@ -254,7 +257,7 @@ describe('Admin backend api service', () => {
     'should get the data of user given the role' +
       'when calling fetchUsersAssignedToRoleAsync',
     fakeAsync(() => {
-      let role = 'ADMIN';
+      let role = 'CURRICULUM_ADMIN';
       let result = {
         usernames: ['validUser'],
       };
@@ -263,7 +266,7 @@ describe('Admin backend api service', () => {
         .then(successHandler, failHandler);
 
       let req = httpTestingController.expectOne(
-        '/adminrolehandler?filter_criterion=role&role=ADMIN'
+        '/adminrolehandler?filter_criterion=role&role=CURRICULUM_ADMIN'
       );
       expect(req.request.method).toEqual('GET');
 
@@ -342,7 +345,7 @@ describe('Admin backend api service', () => {
     'should add the role to the user given the name' +
       'when calling addUserRoleAsync',
     fakeAsync(() => {
-      let newRole = 'ADMIN';
+      let newRole = 'CURRICULUM_ADMIN';
       let username = 'validUser';
       let payload = {
         role: newRole,
@@ -368,7 +371,7 @@ describe('Admin backend api service', () => {
     'should fail to add the role to user when user does' +
       'not exists when calling addUserRoleAsync',
     fakeAsync(() => {
-      let newRole = 'ADMIN';
+      let newRole = 'CURRICULUM_ADMIN';
       let username = 'InvalidUser';
       let payload = {
         role: newRole,

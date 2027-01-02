@@ -236,7 +236,7 @@ describe('Blog Admin Page component ', () => {
 
       expect(component.formData.updateRole.isValid()).toBe(false);
 
-      component.formData.updateRole.newRole = 'ADMIN';
+      component.formData.updateRole.newRole = 'CURRICULUM_ADMIN';
       component.formData.updateRole.newRole = '';
 
       expect(component.formData.updateRole.isValid()).toBe(false);

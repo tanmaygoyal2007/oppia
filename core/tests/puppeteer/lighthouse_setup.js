@@ -1510,7 +1510,11 @@ const shard3Setup = async function (browser, page) {
   // exploration-player-embed, community-library, pending-account-deletion) are
   // public or login-only, so no topic/story/skill generation is needed here.
   await logStep('assigning roles', () =>
-    setRoles(browser, page, ['ADMIN', 'VOICEOVER_ADMIN', 'RELEASE_COORDINATOR'])
+    setRoles(browser, page, [
+      'CURRICULUM_ADMIN',
+      'VOICEOVER_ADMIN',
+      'RELEASE_COORDINATOR',
+    ])
   );
 
   // The new_lesson_player flag is toggled per audited URL in
@@ -1554,7 +1558,7 @@ const shard4Setup = async function (browser, page) {
   // The release coordinator role is still assigned because the per-URL feature
   // flag toggles in puppeteer-login-script.js need it.
   await logStep('assigning roles', () =>
-    setRoles(browser, page, ['ADMIN', 'RELEASE_COORDINATOR'])
+    setRoles(browser, page, ['CURRICULUM_ADMIN', 'RELEASE_COORDINATOR'])
   );
 
   // The story_editor_arcs flag is toggled per audited URL in

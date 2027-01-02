@@ -1212,7 +1212,12 @@ class UserServicesUnitTests(test_utils.GenericTestBase):
             ]
         )
         expected_roles = set(
-            ['EXPLORATION_EDITOR', 'ADMIN', 'MODERATOR', 'VOICEOVER_ADMIN']
+            [
+                feconf.ROLE_ID_FULL_USER,
+                feconf.ROLE_ID_CURRICULUM_ADMIN,
+                feconf.ROLE_ID_MODERATOR,
+                feconf.ROLE_ID_VOICEOVER_ADMIN,
+            ]
         )
 
         self.assertEqual(set(system_user_action.actions), expected_actions)

@@ -616,7 +616,7 @@ class EditableTopicDataHandler(
         )
 
         curriculum_admin_usernames = user_services.get_usernames_by_role(
-            'ADMIN'
+            feconf.ROLE_ID_CURRICULUM_ADMIN
         )
 
         self.values.update(

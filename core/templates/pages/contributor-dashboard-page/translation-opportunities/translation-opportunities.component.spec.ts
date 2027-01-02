@@ -91,7 +91,7 @@ describe('Translation opportunities component', () => {
   let translationModal: NgbModalRef;
   let httpTestingController: HttpTestingController;
   let loggedInUserInfo = new UserInfo(
-    ['EXPLORATION_EDITOR'],
+    ['FULL_USER'],
     false,
     false,
     false,

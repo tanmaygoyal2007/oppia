@@ -2074,7 +2074,7 @@ class UserInfoHandlerTests(test_utils.GenericTestBase):
         json_response = self.get_json('/userinfohandler')
         self.assertDictEqual(
             {
-                'roles': ['EXPLORATION_EDITOR'],
+                'roles': [feconf.ROLE_ID_FULL_USER],
                 'is_moderator': False,
                 'is_curriculum_admin': False,
                 'is_topic_manager': False,
